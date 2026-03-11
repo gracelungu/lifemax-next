@@ -1,9 +1,20 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { PWARegister } from "@/components/pwa-register";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "LifeMaxing",
-  description: "A personal operating system for goals, actions, and weekly review."
+  description: "A personal operating system for goals, actions, and weekly review.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "LifeMaxing"
+  }
+};
+
+export const viewport: Viewport = {
+  themeColor: "#050505"
 };
 
 export default function RootLayout({
@@ -13,7 +24,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <PWARegister />
+        {children}
+      </body>
     </html>
   );
 }

@@ -14,7 +14,7 @@ import {
   setDoc,
   serverTimestamp
 } from "firebase/firestore";
-import type { AppState } from "@/lib/types";
+import type { StoredAppState } from "@/lib/types";
 
 const cfg = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -50,14 +50,14 @@ export function onUserChange(cb: (user: User | null) => void) {
   return onAuthStateChanged(auth, cb);
 }
 
-export async function loadCloudState(uid: string): Promise<AppState | null> {
+export async function loadCloudState(uid: string): Promise<StoredAppState | null> {
   if (!db) return null;
   const ref = doc(db, "lifemax-users", uid);
   const snap = await getDoc(ref);
-  return snap.exists() ? (snap.data().state as AppState) : null;
+  return snap.exists() ? (snap.data().state as StoredAppState) : null;
 }
 
-export async function saveCloudState(uid: string, state: AppState) {
+export async function saveCloudState(uid: string, state: StoredAppState) {
   if (!db) return;
   const ref = doc(db, "lifemax-users", uid);
   await setDoc(ref, { state, updatedAt: serverTimestamp() }, { merge: true });

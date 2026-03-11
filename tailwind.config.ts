@@ -29,7 +29,7 @@ const config: Config = {
         "panel-gradient": "linear-gradient(135deg, #1d1d22 0%, #111115 100%)"
       },
       fontFamily: {
-        sans: ["ui-sans-serif", "system-ui", "sans-serif"]
+        sans: ["Avenir Next", "SF Pro Rounded", "Segoe UI", "sans-serif"]
       }
     }
   },

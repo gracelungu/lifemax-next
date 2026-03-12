@@ -454,6 +454,19 @@ export function reopenAction(state: StoredAppState, actionID: string) {
   };
 }
 
+export function deleteAction(state: StoredAppState, actionID: string) {
+  return {
+    ...state,
+    actions: state.actions.filter((action) => action.id !== actionID),
+    dailyTriad: {
+      ...state.dailyTriad,
+      mainActionID: state.dailyTriad.mainActionID === actionID ? null : state.dailyTriad.mainActionID,
+      smallActionID: state.dailyTriad.smallActionID === actionID ? null : state.dailyTriad.smallActionID,
+      enjoymentActionID: state.dailyTriad.enjoymentActionID === actionID ? null : state.dailyTriad.enjoymentActionID
+    }
+  };
+}
+
 export function setNotificationsEnabled(state: StoredAppState, enabled: boolean) {
   if (enabled) {
     return {

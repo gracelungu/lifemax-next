@@ -35,6 +35,7 @@ import {
   addGoal,
   categoryStyle,
   completeAction,
+  deleteAction,
   daysSinceLastAction,
   deriveState,
   expectedProgress,
@@ -117,6 +118,8 @@ export function LifeMaxingApp() {
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [screen, setScreen] = useState<Screen>({ type: "tab", tab: "dashboard" });
   const [uidUser, setUidUser] = useState<string | null>(null);
+  const [authDisplayName, setAuthDisplayName] = useState<string | null>(null);
+  const [authEmail, setAuthEmail] = useState<string | null>(null);
   const [goalFilter, setGoalFilter] = useState<GoalListFilter>("Active");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState<ActionStatus | null>(null);
@@ -145,6 +148,8 @@ export function LifeMaxingApp() {
     () =>
       onUserChange(async (user) => {
         setUidUser(user?.uid ?? null);
+        setAuthDisplayName(user?.displayName ?? null);
+        setAuthEmail(user?.email ?? null);
         if (!user?.uid) {
           return;
         }
@@ -294,7 +299,14 @@ export function LifeMaxingApp() {
         {rootView}
       </div>
       {overlay?.type === "account" && (
-        <AccountModal state={state} derived={derived} onClose={() => setOverlay(null)} />
+        <AccountModal
+          state={state}
+          derived={derived}
+          uidUser={uidUser}
+          authDisplayName={authDisplayName}
+          authEmail={authEmail}
+          onClose={() => setOverlay(null)}
+        />
       )}
       {overlay?.type === "add-goal" && (
         <AddGoalModal
@@ -1291,6 +1303,9 @@ function ActionRow({
             Reopen
           </button>
         ) : null}
+        <button className="secondary-button px-4 py-2 text-sm text-primary" onClick={() => updateState((current) => deleteAction(current, action.id))}>
+          Delete
+        </button>
       </div>
     </GradientPanel>
   );
@@ -1299,10 +1314,16 @@ function ActionRow({
 function AccountModal({
   state,
   derived,
+  uidUser,
+  authDisplayName,
+  authEmail,
   onClose
 }: {
   state: StoredAppState;
   derived: ReturnType<typeof deriveState>;
+  uidUser: string | null;
+  authDisplayName: string | null;
+  authEmail: string | null;
   onClose: () => void;
 }) {
   return (
@@ -1311,8 +1332,8 @@ function AccountModal({
         <GradientPanel className="flex items-center gap-4 p-5">
           <ProfileAvatar initials={derived.profileInitials} tint={state.profile.avatarTintHex} size={64} />
           <div className="min-w-0 flex-1">
-            <p className="text-xl font-bold">{state.profile.displayName}</p>
-            <p className="text-sm text-muted">{state.profile.email}</p>
+            <p className="text-xl font-bold">{uidUser ? authDisplayName ?? state.profile.displayName : state.profile.displayName}</p>
+            <p className="text-sm text-muted">{uidUser ? authEmail ?? "Signed in with Google" : "Not signed in to Firebase"}</p>
           </div>
         </GradientPanel>
         <div className="space-y-3">
@@ -1325,12 +1346,15 @@ function AccountModal({
           </GradientPanel>
           {firebaseEnabled ? (
             <div className="flex gap-2">
-              <button className="secondary-button flex-1 py-2 text-sm" onClick={() => signInGoogle()}>
-                Google login
-              </button>
-              <button className="secondary-button flex-1 py-2 text-sm" onClick={() => signOutGoogle()}>
-                Sign out
-              </button>
+              {uidUser ? (
+                <button className="secondary-button flex-1 py-2 text-sm" onClick={() => signOutGoogle()}>
+                  Sign out
+                </button>
+              ) : (
+                <button className="secondary-button flex-1 py-2 text-sm" onClick={() => signInGoogle()}>
+                  Google login
+                </button>
+              )}
             </div>
           ) : null}
           <p className="text-xs text-muted">State is persisted in local storage under `{STORAGE_KEY}`.</p>
